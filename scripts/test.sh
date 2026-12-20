@@ -20,7 +20,13 @@ docker run --rm -e AUDIT -e PYTHONDONTWRITEBYTECODE=1 -v "$repo_root":/src -w /s
     | grep -v "dependency conflicts\|requires Pillow\|requires pillow" || true
   if [ "${AUDIT:-0}" = 1 ]; then
     pip install --quiet --root-user-action=ignore --disable-pip-version-check pip-audit
-    pip-audit --progress-spinner off
+    # orjson (pulled in by homeassistant) has advisories with no fixed release
+    # yet: last_affected is 3.13.0, the newest on PyPI. Drop these ignores and
+    # install the fixed orjson once one ships.
+    pip-audit --progress-spinner off \
+      --ignore-vuln PYSEC-2026-4403 \
+      --ignore-vuln PYSEC-2026-4405 \
+      --ignore-vuln PYSEC-2026-4406
   fi
   python -m pytest -q -p no:cacheprovider "$@"
 ' test "$@"
