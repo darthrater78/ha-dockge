@@ -1,1 +1,5 @@
 pytest-homeassistant-custom-component==0.13.375
+# Home Assistant 2026.10.4's own pin, which the test plugin does not carry over.
+# Newer habluetooth (10.0.0) dropped a function the plugin patches, so every
+# test errors at setup. Update it together with the plugin.
+habluetooth==7.1.2
