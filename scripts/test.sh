@@ -23,10 +23,14 @@ docker run --rm -e AUDIT -e PYTHONDONTWRITEBYTECODE=1 -v "$repo_root":/src -w /s
     # orjson (pulled in by homeassistant) has advisories with no fixed release
     # yet: last_affected is 3.13.0, the newest on PyPI. Drop these ignores and
     # install the fixed orjson once one ships.
+    # CVE-2026-137940 (Pillow ImageMath crash, medium) has no fixed release yet
+    # either, and nothing here uses ImageMath. Drop it and bump pillow above once
+    # a release newer than 13.0.0 ships.
     pip-audit --progress-spinner off \
       --ignore-vuln PYSEC-2026-4403 \
       --ignore-vuln PYSEC-2026-4405 \
-      --ignore-vuln PYSEC-2026-4406
+      --ignore-vuln PYSEC-2026-4406 \
+      --ignore-vuln CVE-2026-137940
   fi
   python -m pytest -q -p no:cacheprovider "$@"
 ' test "$@"
